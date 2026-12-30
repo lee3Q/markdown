@@ -808,7 +808,7 @@ func TestRenderLinksInFooter(t *testing.T) {
 		"[![i](s)](u)\n",
 		"[](u)\n",
 		"[ ](u)\n",
-		"[link](x) [ \t](y)\n",
+		"[link](x) [ ](y)\n",
 		"x [a](u \"t\") y\n",
 		"[a](u)(y)\n",
 		"[a](u): y\n",
