@@ -423,6 +423,8 @@ func TestRenderLinkDestinations(t *testing.T) {
 		`![logo](<> "Company logo")`,
 		`[l](</a b>)`,
 		`![i](/a\(b "t")`,
+		`[report](<April &apos;25.pdf>)`,
+		`![image](<a \"b.png> "title")`,
 		"[l][r]\n\n[r]: /a\\(b\n",
 		"[l][r]\n\n[r]: </a b>\n",
 		// an empty destination is written as <>, or a title or the next line

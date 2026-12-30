@@ -82,10 +82,12 @@ func linkTarget(dest, title []byte, commonMark, escapePipe bool) string {
 		// Without <>, the legacy parser reads the title as the destination.
 		target = "<>"
 	} else if (commonMark && hasSpace) || bytes.ContainsAny(dest, " \t") {
-		// Legacy inline link parsing still pairs parentheses inside <...>.
+		// Even inside <...>, the legacy parser pairs parentheses and
+		// reads a quote after whitespace as the start of a title.
 		parens := !commonMark && !hasBalancedParens(dest)
-		target = "<" + string(backslashEscape(dest, func(_ int, c byte) bool {
-			return c == '\\' || c == '&' || c == '<' || c == '>' || ((c == '(' || c == ')') && parens)
+		target = "<" + string(backslashEscape(dest, func(i int, c byte) bool {
+			return c == '\\' || c == '&' || c == '<' || c == '>' || ((c == '(' || c == ')') && parens) ||
+				(!commonMark && (c == '\'' || c == '"') && i > 0 && dest[i-1] <= ' ')
 		})) + ">"
 	} else {
 		parens := !hasBalancedParens(dest) || (!commonMark && len(title) == 0 && hasSpaceParenTitle(dest))
