@@ -210,6 +210,11 @@ func (r *Renderer) reserveDefinedLabels(doc ast.Node) {
 				r.footerLabels[key] = refTarget(ref, commonMark)
 			}
 		}
+		if box, ok := node.(*ast.Checkbox); ok && box.Checked && entering {
+			// A definition for [x] would turn checked task markers into links.
+			// The empty string can't match a footer target (even an empty URL uses <>).
+			r.footerLabels[normalizeLabel("x", commonMark)] = ""
+		}
 		return ast.GoToNext
 	})
 }
