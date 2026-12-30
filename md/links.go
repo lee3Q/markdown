@@ -203,7 +203,11 @@ func normalizeLabel(label string, commonMark bool) string {
 func (r *Renderer) reserveDefinedLabels(doc ast.Node) {
 	r.footerLabels = map[string]string{}
 	commonMark := r.isCommonMark(doc)
+	var hasCheckedBox bool
 	ast.WalkFunc(doc, func(node ast.Node, entering bool) ast.WalkStatus {
+		if box, ok := node.(*ast.Checkbox); ok && box.Checked {
+			hasCheckedBox = true
+		}
 		if ref, ok := node.(*ast.ReferenceDefinition); ok && entering {
 			key := normalizeLabel(string(ref.Label), commonMark)
 			if _, exists := r.footerLabels[key]; !commonMark || !exists {
@@ -212,6 +216,11 @@ func (r *Renderer) reserveDefinedLabels(doc ast.Node) {
 		}
 		return ast.GoToNext
 	})
+	if hasCheckedBox {
+		// A definition for [x] would turn a checked task into a link.
+		// An empty destination is written as <>, so no footer target is "".
+		r.footerLabels[normalizeLabel("x", commonMark)] = ""
+	}
 }
 
 // uniqueFooterLabel returns a label based on label that refers to target, adding
